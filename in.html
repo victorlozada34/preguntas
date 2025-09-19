@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz - Cultura General</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1: #1db954; /* spotify green */
+      --bg2: #191414; /* spotify black */
+      --glass: rgba(255,255,255,0.04);
+      --accent: rgba(29,185,84,0.12);
+      --card: rgba(255,255,255,0.03);
+      --glass-border: rgba(255,255,255,0.06);
+      --text: #e6e6e6;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,Arial; background: linear-gradient(135deg,var(--bg2) 0%, #0f1416 50%); color:var(--text)}
+    .app{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px;
+    }
+    .shell{
+      width:1100px;
+      max-width:96vw;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      padding:26px;
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:22px;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    /* Sidebar */
+    .sidebar{
+      padding:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+      border-radius:12px;
+      border:1px solid var(--glass-border);
+      display:flex;flex-direction:column;gap:14px;
+      min-height:420px;
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--bg1),#22c85a);display:flex;align-items:center;justify-content:center;font-weight:800;color:#07120a;font-size:20px;box-shadow:0 6px 18px rgba(13,106,35,0.18)}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:rgba(255,255,255,0.72);font-size:13px}
+
+    /* entry */
+    .entry{background:var(--card);padding:14px;border-radius:10px;border:1px solid var(--glass-border)}
+    .entry label{display:block;font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:8px}
+    .entry input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);outline:none}
+    .btn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--bg1),#1ed760);color:#04120a;padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .secondary{background:transparent;border:1px solid var(--glass-border);color:var(--text);padding:10px;border-radius:10px}
+
+    .levels{display:flex;flex-direction:column;gap:10px}
+    .level{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+    .level[data-selected="true"]{background:linear-gradient(90deg,rgba(29,185,84,0.08), rgba(255,255,255,0.01));box-shadow:0 6px 18px rgba(0,0,0,0.5)}
+
+    .leaderboard{flex:1;overflow:auto;padding:10px;border-radius:10px;border:1px solid var(--glass-border);background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+    .lb-item{display:flex;justify-content:space-between;padding:8px;border-radius:8px;margin-bottom:6px;background:linear-gradient(90deg,transparent, rgba(255,255,255,0.01));}
+
+    /* Main area */
+    .main{
+      padding:18px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.008));
+      border:1px solid var(--glass-border);
+      min-height:420px;
+      display:flex;flex-direction:column;gap:14px
+    }
+    .stage{display:flex;gap:18px}
+    .card{flex:1;padding:14px;border-radius:12px;background:var(--card);border:1px solid rgba(255,255,255,0.03);}
+
+    .question-img{width:100%;height:220px;border-radius:10px;object-fit:cover;border:1px solid rgba(0,0,0,0.4)}
+    h2.q{margin:8px 0}
+    .answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .answer{padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);cursor:pointer;background:linear-gradient(180deg,transparent, rgba(255,255,255,0.01));}
+    .answer.correct{outline:3px solid rgba(29,185,84,0.16)}
+    .answer.wrong{outline:3px solid rgba(255,50,50,0.12)}
+
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .progress{height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--bg1),#24d06a);width:0%}
+
+    .controls{display:flex;gap:10px;align-items:center}
+
+    .footer-note{font-size:12px;color:rgba(255,255,255,0.6)}
+
+    /* Responsive */
+    @media(max-width:900px){
+      .shell{grid-template-columns:1fr;}
+      .sidebar{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">QZ</div>
+          <div>
+            <h1>Quiz Cultura</h1>
+            <p class="lead">Responde, compite y sube al leaderboard.</p>
+          </div>
+        </div>
+
+        <div class="entry">
+          <label for="playerName">Ingresa tu nombre</label>
+          <input id="playerName" type="text" placeholder="Tu nombre público..." maxlength="20">
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button id="startBtn" class="btn">Comenzar</button>
+            <button id="viewLb" class="secondary">Ver ranking</button>
+          </div>
+        </div>
+
+        <div>
+          <label style="font-size:13px;color:rgba(255,255,255,0.75)">Dificultad</label>
+          <div class="levels">
+            <div class="level" data-diff="facil" data-selected="true"> <div>Fácil</div> <div>+1</div></div>
+            <div class="level" data-diff="medio"> <div>Medio</div> <div>+2</div></div>
+            <div class="level" data-diff="dificil"> <div>Difícil</div> <div>+3</div></div>
+          </div>
+        </div>
+
+        <div class="leaderboard" id="leaderboard">
+          <h3 style="margin:6px 0">Top jugadores</h3>
+          <div id="lbList">
+            <!-- leaderboard items -->
+          </div>
+        </div>
+
+        <div class="footer-note">Puntuaciones guardadas en tu navegador. Comparte pantalla para competir.</div>
+      </aside>
+
+      <main class="main">
+        <div class="stage">
+          <div class="card" style="flex:1.2">
+            <img id="qImg" class="question-img" src="https://source.unsplash.com/800x450/?history" alt="imagen pregunta">
+            <h2 class="q" id="qText">Pulsa "Comenzar" para iniciar el juego</h2>
+            <div class="answers" id="answers">
+              <!-- respuestas -->
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="meta">
+              <div>
+                <strong>Jugador:</strong> <span id="playerLabel">-</span>
+              </div>
+              <div>
+                <strong>Puntos:</strong> <span id="scoreLabel">0</span>
+              </div>
+            </div>
+
+            <div style="margin-top:12px">
+              <div class="progress"><i id="progressBar"></i></div>
+            </div>
+
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+              <div>Pregunta <strong id="curQ">0</strong> / <strong id="totalQ">0</strong></div>
+              <div id="feedback" style="min-height:34px"></div>
+              <div class="controls">
+                <button id="nextBtn" class="btn" disabled>Siguiente</button>
+                <button id="endBtn" class="secondary">Terminar</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div id="gameOver" style="display:none;padding:12px;border-radius:10px;background:linear-gradient(90deg, rgba(29,185,84,0.06), transparent);">
+          <h3>Fin del juego</h3>
+          <p>Tu puntaje: <strong id="finalScore">0</strong></p>
+          <div style="display:flex;gap:8px">
+            <button id="saveScore" class="btn">Guardar puntaje</button>
+            <button id="playAgain" class="secondary">Jugar otra vez</button>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Preguntas en inglés (12 originales + 15 nuevas)
+    const QUESTIONS = [
+  {q: 'What is the capital of France?', opts:['Paris','Lyon','Marseille','Bordeaux'], a:0, diff:'facil', img:'.image/paris.jpeg'},
+  {q: 'In which year did Christopher Columbus arrive in America?', opts:['1492','1502','1488','1510'], a:0, diff:'medio', img:'https://images.pexels.com/photos/1134166/pexels-photo-1134166.jpeg'},
+  {q: 'What is the chemical element with the symbol O?', opts:['Oxygen','Gold','Lead','Mercury'], a:0, diff:'facil', img:'https://images.pexels.com/photos/305568/pexels-photo-305568.jpeg'},
+  {q: 'Who wrote "One Hundred Years of Solitude"?', opts:['Gabriel García Márquez','Pablo Neruda','Jorge Luis Borges','Mario Vargas Llosa'], a:0, diff:'medio', img:'https://images.pexels.com/photos/159866/pexels-photo-159866.jpeg'},
+  {q: 'What is the longest river in the world (according to some measurements)?', opts:['Amazon','Nile','Yangtze','Mississippi'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/1471408/pexels-photo-1471408.jpeg'},
+  {q: 'Which planet is known as the red planet?', opts:['Mars','Venus','Jupiter','Saturn'], a:0, diff:'facil', img:'https://images.pexels.com/photos/586030/pexels-photo-586030.jpeg'},
+  {q: 'Which composer wrote the Ninth Symphony (Ode to Joy)?', opts:['Beethoven','Mozart','Bach','Tchaikovsky'], a:0, diff:'medio', img:'https://images.pexels.com/photos/210764/pexels-photo-210764.jpeg'},
+  {q: 'In which country did sushi originate?', opts:['Japan','China','Korea','Thailand'], a:0, diff:'facil', img:'https://images.pexels.com/photos/698907/pexels-photo-698907.jpeg'},
+  {q: 'What is the chemical formula for water?', opts:['H2O','CO2','O2','NaCl'], a:0, diff:'facil', img:'https://images.pexels.com/photos/45208/pexels-photo-45208.jpeg'},
+  {q: 'Who painted the Mona Lisa?', opts:['Leonardo da Vinci','Pablo Picasso','Vincent van Gogh','Rembrandt'], a:0, diff:'medio', img:'https://images.pexels.com/photos/1128816/pexels-photo-1128816.jpeg'},
+  {q: 'Which civilization built Machu Picchu?', opts:['Inca','Maya','Aztec','Olmec'], a:0, diff:'medio', img:'https://images.pexels.com/photos/2343688/pexels-photo-2343688.jpeg'},
+  {q: 'Which of these countries is NOT a member of the European Union?', opts:['Norway','France','Spain','Germany'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/2082103/pexels-photo-2082103.jpeg'},
+  // Nuevas preguntas
+  {q: 'What is the largest mammal in the world?', opts:['Blue Whale','African Elephant','Giraffe','Polar Bear'], a:0, diff:'facil', img:'https://images.pexels.com/photos/1287145/pexels-photo-1287145.jpeg'},
+  {q: 'Which gas is the most abundant in Earth’s atmosphere?', opts:['Nitrogen','Oxygen','Carbon Dioxide','Argon'], a:0, diff:'medio', img:'https://images.pexels.com/photos/96622/pexels-photo-96622.jpeg'},
+  {q: 'Who was the first person to walk on the moon?', opts:['Neil Armstrong','Buzz Aldrin','Yuri Gagarin','John Glenn'], a:0, diff:'facil', img:'https://images.pexels.com/photos/41162/pexels-photo-41162.jpeg'},
+  {q: 'What is the smallest country in the world by land area?', opts:['Vatican City','Monaco','Nauru','San Marino'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/208745/pexels-photo-208745.jpeg'},
+  {q: 'Which scientist developed the theory of relativity?', opts:['Albert Einstein','Isaac Newton','Galileo Galilei','Stephen Hawking'], a:0, diff:'medio', img:'https://images.pexels.com/photos/256417/pexels-photo-256417.jpeg'},
+  {q: 'What is the capital city of Australia?', opts:['Canberra','Sydney','Melbourne','Brisbane'], a:0, diff:'facil', img:'https://images.pexels.com/photos/731082/pexels-photo-731082.jpeg'},
+  {q: 'Which ancient wonder was located in Alexandria, Egypt?', opts:['Lighthouse of Alexandria','Great Pyramid of Giza','Hanging Gardens','Colossus of Rhodes'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/1560047/pexels-photo-1560047.jpeg'},
+  {q: 'What is the primary source of energy for Earth’s climate system?', opts:['The Sun','Geothermal Heat','Ocean Currents','Wind'], a:0, diff:'medio', img:'https://images.pexels.com/photos/531756/pexels-photo-531756.jpeg'},
+  {q: 'Which animal is known for its black and white stripes?', opts:['Zebra','Tiger','Panda','Cheetah'], a:0, diff:'facil', img:'https://images.pexels.com/photos/162240/pexels-photo-162240.jpeg'},
+  {q: 'Who directed the movie "Citizen Kane"?', opts:['Orson Welles','Alfred Hitchcock','Stanley Kubrick','Frank Capra'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/1117132/pexels-photo-1117132.jpeg'},
+  {q: 'What is the largest desert in the world?', opts:['Sahara','Antarctic','Gobi','Kalahari'], a:0, diff:'medio', img:'https://images.pexels.com/photos/2253915/pexels-photo-2253915.jpeg'},
+  {q: 'Which instrument is known as the "king of instruments"?', opts:['Pipe Organ','Piano','Violin','Trumpet'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/3428967/pexels-photo-3428967.jpeg'},
+  {q: 'What is the currency of Japan?', opts:['Yen','Won','Dollar','Euro'], a:0, diff:'facil', img:'https://images.pexels.com/photos/159888/pexels-photo-159888.jpeg'},
+  {q: 'Which philosopher wrote "The Republic"?', opts:['Plato','Aristotle','Socrates','Immanuel Kant'], a:0, diff:'medio', img:'https://images.pexels.com/photos/1169754/pexels-photo-1169754.jpeg'},
+  {q: 'Which mountain is the highest in the world?', opts:['Mount Everest','K2','Kangchenjunga','Lhotse'], a:0, diff:'dificil', img:'https://images.pexels.com/photos/975013/pexels-photo-975013.jpeg'}
+];
+
+    // Estado
+    let player = '';
+    let score = 0;
+    let curIndex = 0;
+    let selectedDifficulty = 'facil';
+    let questionList = [];
+
+    // UI refs
+    const playerNameInput = document.getElementById('playerName');
+    const startBtn = document.getElementById('startBtn');
+    const playerLabel = document.getElementById('playerLabel');
+    const scoreLabel = document.getElementById('scoreLabel');
+    const qText = document.getElementById('qText');
+    const qImg = document.getElementById('qImg');
+    const answersEl = document.getElementById('answers');
+    const nextBtn = document.getElementById('nextBtn');
+    const endBtn = document.getElementById('endBtn');
+    const curQ = document.getElementById('curQ');
+    const totalQ = document.getElementById('totalQ');
+    const progressBar = document.getElementById('progressBar');
+    const feedback = document.getElementById('feedback');
+    const lbList = document.getElementById('lbList');
+    const gameOverBox = document.getElementById('gameOver');
+    const finalScore = document.getElementById('finalScore');
+    const saveScore = document.getElementById('saveScore');
+    const playAgain = document.getElementById('playAgain');
+    const viewLb = document.getElementById('viewLb');
+    
+
+    // levels
+    document.querySelectorAll('.level').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        document.querySelectorAll('.level').forEach(x=>x.dataset.selected='false');
+        el.dataset.selected='true';
+        selectedDifficulty = el.dataset.diff;
+      });
+    });
+
+    // helpers
+    function shuffle(a){return a.sort(()=>Math.random()-0.5)}
+    function difficultyMultiplier(diff){return diff==='facil'?1: diff==='medio'?2:3}
+
+    function buildQuestions(){
+      // filter questions by selected difficulty distribution: mix of levels
+      const easy = QUESTIONS.filter(q=>q.diff==='facil');
+      const med = QUESTIONS.filter(q=>q.diff==='medio');
+      const hard = QUESTIONS.filter(q=>q.diff==='dificil');
+      // create a set of 8 questions: more from chosen difficulty
+      let pool = [];
+      if(selectedDifficulty==='facil') pool = [...shuffle(easy).slice(0,5), ...shuffle(med).slice(0,2), ...shuffle(hard).slice(0,1)];
+      if(selectedDifficulty==='medio') pool = [...shuffle(easy).slice(0,3), ...shuffle(med).slice(0,3), ...shuffle(hard).slice(0,2)];
+      if(selectedDifficulty==='dificil') pool = [...shuffle(easy).slice(0,2), ...shuffle(med).slice(0,2), ...shuffle(hard).slice(0,4)];
+      pool = shuffle(pool).slice(0,8);
+      return pool;
+    }
+
+    function startGame(){
+      player = (playerNameInput.value || 'Anon').trim();
+      playerLabel.textContent = player;
+      score = 0; scoreLabel.textContent = 0;
+      questionList = buildQuestions();
+      curIndex = 0;
+      totalQ.textContent = questionList.length;
+      gameOverBox.style.display='none';
+      renderQuestion();
+    }
+
+    function renderQuestion(){
+      const item = questionList[curIndex];
+      if(!item){endGame();return}
+      qText.textContent = item.q;
+      qImg.src = item.img + '&' + Math.random(); // force refresh
+      answersEl.innerHTML = '';
+      item.opts.forEach((opt,i)=>{
+        const btn = document.createElement('div');
+        btn.className='answer';
+        btn.textContent = opt;
+        btn.onclick = ()=>selectAnswer(i, btn);
+        answersEl.appendChild(btn);
+      });
+      curQ.textContent = curIndex+1;
+      updateProgress();
+      feedback.textContent = '';
+      nextBtn.disabled = true;
+    }
+
+    function selectAnswer(i, btn){
+      const item = questionList[curIndex];
+      // disable all
+      document.querySelectorAll('.answer').forEach(a=>a.onclick=null);
+      // mark answers
+      if(i===item.a){
+        btn.classList.add('correct');
+        const gained = 10 * difficultyMultiplier(item.diff);
+        score += gained;
+        feedback.innerHTML = `Correct! +${gained} points`;
+        scoreLabel.textContent = score;
+      } else {
+        btn.classList.add('wrong');
+        // show correct
+        const correctEl = Array.from(document.querySelectorAll('.answer'))[item.a];
+        if(correctEl) correctEl.classList.add('correct');
+        feedback.innerHTML = `Incorrect. The correct answer was: <strong>${item.opts[item.a]}</strong>`;
+      }
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener('click', ()=>{
+      curIndex++;
+      if(curIndex>=questionList.length) endGame(); else renderQuestion();
+    });
+
+    endBtn.addEventListener('click', ()=>{ endGame(); });
+
+    function endGame(){
+      finalScore.textContent = score;
+      gameOverBox.style.display='block';
+      // show top
+      saveScore.disabled = false;
+    }
+
+    saveScore.addEventListener('click', ()=>{
+      savePlayerScore(player, score);
+      refreshLeaderboard();
+      saveScore.disabled = true;
+    });
+
+    playAgain.addEventListener('click', ()=>{
+      startGame();
+    });
+
+    startBtn.addEventListener('click', ()=>{
+      startGame();
+    });
+
+    viewLb.addEventListener('click', ()=>{refreshLeaderboard();alert('Abre el panel lateral para ver el ranking o mira la lista.');});
+
+    function updateProgress(){
+      const pct = Math.round(((curIndex)/questionList.length)*100);
+      progressBar.style.width = pct+"%";
+    }
+
+    // Leaderboard in localStorage
+    function savePlayerScore(name, pts){
+      const key = 'quiz_cultura_scores_v1';
+      const raw = localStorage.getItem(key);
+      const arr = raw?JSON.parse(raw):[];
+      arr.push({name, pts, at: new Date().toISOString()});
+      // keep top 20 sorted
+      arr.sort((a,b)=>b.pts - a.pts);
+      localStorage.setItem(key, JSON.stringify(arr.slice(0,50)));
+      alert('Puntaje guardado!');
+    }
+
+    function refreshLeaderboard(){
+      const key = 'quiz_cultura_scores_v1';
+      const raw = localStorage.getItem(key);
+      const arr = raw?JSON.parse(raw):[];
+      lbList.innerHTML = '';
+      if(arr.length===0){ lbList.innerHTML = '<div style="opacity:0.7">Sin puntajes aún. Sé el primero!</div>'; return }
+      arr.slice(0,10).forEach((r,i)=>{
+        const div = document.createElement('div');
+        div.className='lb-item';
+        div.innerHTML = `<div><strong>#${i+1}</strong> ${escapeHtml(r.name)}</div><div>${r.pts}</div>`;
+        lbList.appendChild(div);
+      });
+    }
+
+    function escapeHtml(s){return s.replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}
+
+    // init
+    refreshLeaderboard();
+  </script>
+</body>
+</html>
